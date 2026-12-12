@@ -31,7 +31,9 @@
 
 export const SUPABASE_URL = 'VITE_SUPABASE_URL';
 export const SUPABASE_ANON_KEY = 'VITE_SUPABASE_ANON_KEY';
-export const CHECKOUT_URL = 'VITE_LEMONSQUEEZY_CHECKOUT_URL';
+export const CHECKOUT_URL = 'VITE_STRIPE_CHECKOUT_URL';
+/** Frühere Variable aus der LemonSqueezy-Zeit; wird nicht mehr gelesen. */
+export const LEGACY_CHECKOUT_URL = 'VITE_LEMONSQUEEZY_CHECKOUT_URL';
 export const BEACON = 'VITE_BEACON';
 export const PLAY_BILLING = 'VITE_PLAY_BILLING';
 
@@ -43,7 +45,7 @@ export const PLAY_BILLING = 'VITE_PLAY_BILLING';
 const PLACEHOLDERS = new Set([
   'https://your-project.supabase.co',
   'your-anon-key',
-  'https://your-store.lemonsqueezy.com/buy/<variant-uuid>',
+  'https://buy.stripe.com/<payment-link-id>',
   // Frühere deutsche Fassung der Vorlage – ältere Kopien sollen weiter erkannt werden.
   'https://dein-projekt.supabase.co',
   'dein-anon-key',
@@ -257,10 +259,10 @@ export function checkEnv(env) {
         checkout = url.toString();
         // Die App hängt den Parameter selbst an; ein fest eingetragener Wert würde
         // jedes Abo demselben Konto zuschreiben.
-        if (url.searchParams.has('checkout[custom][user_id]')) {
+        if (url.searchParams.has('client_reference_id')) {
           findings.push({
             level: 'warn',
-            text: `${CHECKOUT_URL} enthält bereits checkout[custom][user_id].`,
+            text: `${CHECKOUT_URL} enthält bereits client_reference_id.`,
             fix: 'Den Parameter weglassen – die App setzt ihn pro Konto.',
           });
         }
@@ -271,6 +273,15 @@ export function checkEnv(env) {
         text: `${CHECKOUT_URL} ist keine gültige URL: ${rawCheckout}`,
       });
     }
+  }
+
+  // Wer die alte Variable noch setzt, bekäme stumm keinen Kauf-Knopf mehr.
+  if (read(env, LEGACY_CHECKOUT_URL) !== '' && rawCheckout === '') {
+    findings.push({
+      level: 'error',
+      text: `${LEGACY_CHECKOUT_URL} wird nicht mehr gelesen – LemonSqueezy wurde durch Stripe ersetzt.`,
+      fix: `Stattdessen ${CHECKOUT_URL} mit dem Stripe-Payment-Link setzen (docs/billing.md).`,
+    });
   }
 
   // Nur ein ausdrückliches `on` zählt. Ein Tippfehler wie `true` soll auffallen, statt

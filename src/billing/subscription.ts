@@ -17,14 +17,14 @@ export interface SubscriptionRow {
 }
 
 export interface SubscriptionInfo {
-  provider: 'lemonsqueezy' | 'google_play' | 'other';
+  provider: 'stripe' | 'google_play' | 'other';
   /** Verlängert sich automatisch. `false`: gekündigt, läuft bis `until`. */
   renews: boolean;
   until: Date | null;
 }
 
 const providerOf = (raw: string): SubscriptionInfo['provider'] =>
-  raw === 'lemonsqueezy' || raw === 'google_play' ? raw : 'other';
+  raw === 'stripe' || raw === 'google_play' ? raw : 'other';
 
 /** Dieselben Regeln wie `has_active_sync()`, damit Anzeige und Server übereinstimmen. */
 function entitles(row: SubscriptionRow, now: Date): boolean {
@@ -47,16 +47,19 @@ export function currentSubscription(rows: SubscriptionRow[], now = new Date()): 
   };
 }
 
-/** Kundenportal von LemonSqueezy; Anmeldung dort per Link an die Bestell-E-Mail. */
-export const LEMONSQUEEZY_MANAGE_URL = 'https://app.lemonsqueezy.com/my-orders';
+/**
+ * Bei Managed Payments verwalten Kunden ihr Abo bei Link, Stripes Verbraucherdienst
+ * (kündigen, Zahlungsmittel ändern, Rechnungen). Anmeldung dort mit der Bestell-E-Mail.
+ */
+export const STRIPE_MANAGE_URL = 'https://app.link.com/';
 
 /**
  * Wo sich das Abo verwalten lässt. In der App aus Google Play (`twa`) gibt es keinen Link
- * zu LemonSqueezy: Google Play erlaubt dort keine Verweise auf fremde Bezahlwege. Die
- * Android-App zum Direktdownload öffnet das Kundenportal im Custom Tab.
+ * zu Stripe/Link: Google Play erlaubt dort keine Verweise auf fremde Bezahlwege. Die
+ * Android-App zum Direktdownload öffnet Link im Custom Tab.
  */
 export function manageUrl(info: SubscriptionInfo, platform: Platform): string | null {
   if (info.provider === 'google_play') return playManageUrl();
-  if (info.provider === 'lemonsqueezy' && platform !== 'twa') return LEMONSQUEEZY_MANAGE_URL;
+  if (info.provider === 'stripe' && platform !== 'twa') return STRIPE_MANAGE_URL;
   return null;
 }

@@ -53,8 +53,8 @@ in plain text in IndexedDB. The restore below builds on exactly that.
   ```
 
   A new project has a new URL and a new anon key: update `.env`, rebuild, deploy, and – if
-  you sell subscriptions – change the webhook URL in LemonSqueezy and set the edge function's
-  secrets again (see [Setup: LemonSqueezy](billing.md#setup-lemonsqueezy)).
+  you sell subscriptions – change the webhook URL in Stripe and set the edge function's
+  secrets again (see [Setup: Stripe](billing.md#setup-stripe-managed-payments)).
 
 ### 2. Immediately afterwards: a new server epoch
 
@@ -107,8 +107,9 @@ since the backup date.
 
 ### 4. Catch up on subscriptions
 
-Webhook events since the backup are missing from `public.subscriptions`. In LemonSqueezy,
-under *Settings → Webhooks*, resend the events since the backup time. Duplicate or older
+Webhook events since the backup are missing from `public.subscriptions`. In Stripe, under
+*Developers → Webhooks → (endpoint) → Event deliveries*, resend the events since the backup
+time (Stripe keeps them for 30 days). Duplicate or older
 events are harmless: `apply_subscription_event` discards anything not newer than the stored
 state. Until then, affected buyers see “Read only”; pulling keeps working.
 

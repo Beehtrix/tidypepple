@@ -78,5 +78,5 @@ jobs:
           deno-version: v2.x
       # Deno fände sonst die package.json im Wurzelverzeichnis und erwartete deren
       # node_modules. Die Function lädt ihre Abhängigkeiten aber selbst (jsr:/npm:).
-      - run: deno check --node-modules-dir=none --no-lock lemonsqueezy-webhook/index.ts
+      - run: deno check --node-modules-dir=none --no-lock stripe-webhook/index.ts
         working-directory: supabase/functions

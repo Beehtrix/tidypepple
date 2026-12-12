@@ -9,7 +9,7 @@ import type { Session } from '@supabase/supabase-js';
  * Anbieter gekauft wurde. Nichts hier schaltet etwas frei.
  */
 
-export type BillingProviderId = 'lemonsqueezy' | 'google_play';
+export type BillingProviderId = 'stripe' | 'google_play';
 
 /** `conflict`: Das Abo gehört schon zu einem anderen Konto (nur Google Play). */
 export type PurchaseResult = 'ok' | 'cancelled' | 'conflict' | 'error';

@@ -1,9 +1,9 @@
 /**
- * Zurück aus dem LemonSqueezy-Checkout: den Abo-Status gleich neu abfragen, statt auf den
+ * Zurück aus dem Stripe-Checkout: den Abo-Status gleich neu abfragen, statt auf den
  * nächsten Sync-Lauf oder „Status aktualisieren“ zu warten.
  *
  * Zwei Wege zurück:
- * - LemonSqueezy leitet nach dem Kauf auf `/?checkout=done` (Einstellung im Dashboard). In
+ * - Stripe leitet nach dem Kauf auf `/?checkout=done` (Einstellung am Payment Link). In
  *   der Android-App holt der App Link die App nach vorn und lädt diese Adresse.
  * - Der Checkout lief in einem anderen Tab bzw. im Custom Tab, und man kehrt von Hand zurück.
  *   Dann zählt, dass die Seite wieder sichtbar wird, aber nur kurz nach einem Klick auf „Kaufen“.

@@ -84,7 +84,7 @@ content.
 | [Architecture](docs/architecture.md) | Data flow, HLC and outbox, tombstones, tests |
 | [Encryption](docs/encryption.md) | Key hierarchy, attachments, what the server can see |
 | [Self-hosting](docs/self-hosting.md) | Supabase setup, build, nginx, LAN testing |
-| [Paid sync](docs/billing.md) | Optional: selling sync as a subscription (LemonSqueezy) |
+| [Paid sync](docs/billing.md) | Optional: selling sync as a subscription (Stripe Managed Payments) |
 | [API and MCP server](docs/mcp.md) | API tokens, tools, building the extension |
 | [Restore](docs/restore.md) | Restoring the database from a backup |
 | [Style guide](docs/styleguide.md) | Colors, typography, spacing |

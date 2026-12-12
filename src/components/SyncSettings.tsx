@@ -652,7 +652,7 @@ function Ready(): React.ReactNode {
 
 const PROVIDER_NAMES: Record<SubscriptionInfo['provider'], string> = {
   google_play: 'Google Play',
-  lemonsqueezy: 'LemonSqueezy',
+  stripe: 'Stripe',
   other: '',
 };
 

@@ -86,7 +86,7 @@ recovery key** (it is shown exactly once).
 
 Sync then shows “Read only”, because by default the database requires a subscription. For
 your own installation, turn that requirement off once – every account may then sync, and
-LemonSqueezy, the webhook and a checkout URL are not needed:
+Stripe, the webhook and a checkout URL are not needed:
 
 ```sql
 update private.settings set require_subscription = false;

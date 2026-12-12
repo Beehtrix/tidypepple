@@ -398,7 +398,7 @@ export function SyncProvider({ children }: { children: ReactNode }): ReactNode {
   }, [session, state, loadSubscription]);
 
   /**
-   * Zurück aus dem LemonSqueezy-Checkout. Der Webhook kann ein paar Sekunden nach der
+   * Zurück aus dem Stripe-Checkout. Der Webhook kann ein paar Sekunden nach der
    * Weiterleitung kommen, deshalb wird mehrmals nachgefragt, bis der Server Sync erlaubt.
    */
   const refreshAfterCheckout = useCallback(async () => {

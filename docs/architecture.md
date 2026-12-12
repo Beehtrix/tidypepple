@@ -67,7 +67,7 @@ npm run e2e                 # E2E tests, each in phone and desktop emulation
 
 `npm run e2e` tests the build in `dist/`. Some tests expect an app without Supabase – with a
 local `.env` in place, build like this:
-`VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_LEMONSQUEEZY_CHECKOUT_URL= VITE_BEACON= npm run build`.
+`VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_STRIPE_CHECKOUT_URL= VITE_BEACON= npm run build`.
 
 **CI:** `.github/workflows/ci.yml` runs typecheck, unit tests, build, E2E, SQL tests and
 `deno check` of the edge function on every push and pull request. To keep anything red out

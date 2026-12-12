@@ -9,10 +9,10 @@ import {
   PLAY_SUBSCRIPTION_ID,
   type DigitalGoodsService,
 } from '@/billing/googleplay';
-import { checkoutUrlFor, lemonSqueezyBilling } from '@/billing/lemonsqueezy';
-import { currentSubscription, LEMONSQUEEZY_MANAGE_URL, manageUrl, type SubscriptionRow } from '@/billing/subscription';
+import { checkoutUrlFor, stripeBilling } from '@/billing/stripe';
+import { currentSubscription, manageUrl, STRIPE_MANAGE_URL, type SubscriptionRow } from '@/billing/subscription';
 
-const BASE = 'https://tidypepple.lemonsqueezy.com/buy/abc-123';
+const BASE = 'https://buy.stripe.com/abc123';
 const session = (email?: string): Session =>
   ({ user: { id: 'user-1', ...(email === undefined ? {} : { email }) } }) as unknown as Session;
 
@@ -23,13 +23,13 @@ describe('checkoutUrlFor', () => {
 
   it('hängt angemeldet Konto und E-Mail an', () => {
     const url = new URL(checkoutUrlFor(BASE, session('a@b.de'))!);
-    expect(url.searchParams.get('checkout[custom][user_id]')).toBe('user-1');
-    expect(url.searchParams.get('checkout[email]')).toBe('a@b.de');
+    expect(url.searchParams.get('client_reference_id')).toBe('user-1');
+    expect(url.searchParams.get('prefilled_email')).toBe('a@b.de');
   });
 
   it('lässt die E-Mail weg, wenn das Konto keine hat', () => {
     const url = new URL(checkoutUrlFor(BASE, session())!);
-    expect(url.searchParams.has('checkout[email]')).toBe(false);
+    expect(url.searchParams.has('prefilled_email')).toBe(false);
   });
 
   it('liefert null ohne oder mit kaputter Adresse', () => {
@@ -38,35 +38,35 @@ describe('checkoutUrlFor', () => {
   });
 });
 
-describe('lemonSqueezyBilling', () => {
+describe('stripeBilling', () => {
   it('kauft per Link und erlaubt den Kauf ohne Konto', () => {
-    const billing = lemonSqueezyBilling(BASE);
+    const billing = stripeBilling(BASE);
     expect(billing.allowsPurchaseWithoutAccount).toBe(true);
     expect(billing.checkout(null)).toEqual({ kind: 'link', href: BASE });
   });
 
   it('bietet ohne Checkout-Adresse keinen Kauf an', () => {
-    expect(lemonSqueezyBilling(null).checkout(null)).toBeNull();
+    expect(stripeBilling(null).checkout(null)).toBeNull();
   });
 });
 
 describe('selectBilling', () => {
-  const lemon = lemonSqueezyBilling(BASE);
+  const stripe = stripeBilling(BASE);
   const play = playBilling(async () => 'ok');
 
-  it('nimmt im Browser immer LemonSqueezy, auch wenn Play verfügbar wäre', () => {
-    expect(selectBilling('web', null, lemon)).toBe(lemon);
-    expect(selectBilling('web', play, lemon)).toBe(lemon);
+  it('nimmt im Browser immer Stripe, auch wenn Play verfügbar wäre', () => {
+    expect(selectBilling('web', null, stripe)).toBe(stripe);
+    expect(selectBilling('web', play, stripe)).toBe(stripe);
   });
 
-  it('nimmt in der Android-App zum Direktdownload LemonSqueezy wie im Browser', () => {
-    expect(selectBilling('android', null, lemon)).toBe(lemon);
-    expect(selectBilling('android', play, lemon)).toBe(lemon);
+  it('nimmt in der Android-App zum Direktdownload Stripe wie im Browser', () => {
+    expect(selectBilling('android', null, stripe)).toBe(stripe);
+    expect(selectBilling('android', play, stripe)).toBe(stripe);
   });
 
-  it('nimmt in der App aus Google Play nur Play und verlinkt sonst nie auf LemonSqueezy', () => {
-    expect(selectBilling('twa', play, lemon)).toBe(play);
-    expect(selectBilling('twa', null, lemon)).toBeNull();
+  it('nimmt in der App aus Google Play nur Play und verlinkt sonst nie auf Stripe', () => {
+    expect(selectBilling('twa', play, stripe)).toBe(play);
+    expect(selectBilling('twa', null, stripe)).toBeNull();
   });
 });
 
@@ -171,9 +171,9 @@ describe('currentSubscription', () => {
   });
 
   it('zeigt nur Abos, die auch der Server als berechtigt ansieht', () => {
-    expect(currentSubscription([row('lemonsqueezy', 'paused', '2026-11-01T00:00:00Z')], now)).toBeNull();
-    expect(currentSubscription([row('lemonsqueezy', 'canceled', '2026-09-01T00:00:00Z')], now)).toBeNull();
-    expect(currentSubscription([row('lemonsqueezy', 'active', '2026-09-01T00:00:00Z')], now)).toBeNull();
+    expect(currentSubscription([row('stripe', 'paused', '2026-11-01T00:00:00Z')], now)).toBeNull();
+    expect(currentSubscription([row('stripe', 'canceled', '2026-09-01T00:00:00Z')], now)).toBeNull();
+    expect(currentSubscription([row('stripe', 'active', '2026-09-01T00:00:00Z')], now)).toBeNull();
     expect(currentSubscription([row('google_play', 'past_due', '2026-10-10T00:00:00Z')], now)?.provider).toBe('google_play');
   });
 
@@ -184,7 +184,7 @@ describe('currentSubscription', () => {
 
   it('nimmt bei mehreren Abos das mit der längsten Laufzeit', () => {
     const info = currentSubscription(
-      [row('lemonsqueezy', 'active', '2026-10-15T00:00:00Z'), row('google_play', 'active', '2026-11-15T00:00:00Z')],
+      [row('stripe', 'active', '2026-10-15T00:00:00Z'), row('google_play', 'active', '2026-11-15T00:00:00Z')],
       now,
     );
     expect(info?.provider).toBe('google_play');
@@ -192,13 +192,13 @@ describe('currentSubscription', () => {
 });
 
 describe('manageUrl', () => {
-  it('verlinkt das Play-Abo-Center überall, LemonSqueezy aber nicht in der App aus Google Play', () => {
+  it('verlinkt das Play-Abo-Center überall, Stripe/Link aber nicht in der App aus Google Play', () => {
     const play = { provider: 'google_play', renews: true, until: null } as const;
-    const lemon = { provider: 'lemonsqueezy', renews: true, until: null } as const;
+    const stripe = { provider: 'stripe', renews: true, until: null } as const;
     expect(manageUrl(play, 'twa')).toContain('package=net.roeslr.tidypepple');
     expect(manageUrl(play, 'web')).toContain('play.google.com');
-    expect(manageUrl(lemon, 'web')).toBe(LEMONSQUEEZY_MANAGE_URL);
-    expect(manageUrl(lemon, 'android')).toBe(LEMONSQUEEZY_MANAGE_URL);
-    expect(manageUrl(lemon, 'twa')).toBeNull();
+    expect(manageUrl(stripe, 'web')).toBe(STRIPE_MANAGE_URL);
+    expect(manageUrl(stripe, 'android')).toBe(STRIPE_MANAGE_URL);
+    expect(manageUrl(stripe, 'twa')).toBeNull();
   });
 });

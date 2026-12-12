@@ -136,10 +136,16 @@ describe('checkEnv', () => {
   it('warnt, wenn die Checkout-URL die User-ID schon fest enthält', () => {
     const report = checkEnv({
       ...VALID,
-      VITE_LEMONSQUEEZY_CHECKOUT_URL: 'https://s.lemonsqueezy.com/buy/v1?checkout[custom][user_id]=17',
+      VITE_STRIPE_CHECKOUT_URL: 'https://buy.stripe.com/test_abc?client_reference_id=17',
     });
     expect(hasErrors(report)).toBe(false);
-    expect(report.findings[0]?.text).toContain('checkout[custom][user_id]');
+    expect(report.findings[0]?.text).toContain('client_reference_id');
+  });
+
+  it('meldet die alte LemonSqueezy-Variable, wenn die neue fehlt', () => {
+    const env = { ...VALID, VITE_LEMONSQUEEZY_CHECKOUT_URL: 'https://s.lemonsqueezy.com/buy/v1' };
+    expect(errorsOf(env)[0]).toContain('VITE_LEMONSQUEEZY_CHECKOUT_URL');
+    expect(checkEnv(env).checkout).toBeNull();
   });
 
   it('schaltet das Beacon nur mit ausdrücklichem on ein', () => {
@@ -157,8 +163,8 @@ describe('checkEnv', () => {
   });
 
   it('erkennt die Checkout-URL, wenn sie stimmt', () => {
-    const url = 'https://store.lemonsqueezy.com/buy/11111111-2222-3333-4444-555555555555';
-    const report = checkEnv({ ...VALID, VITE_LEMONSQUEEZY_CHECKOUT_URL: url });
+    const url = 'https://buy.stripe.com/14A9AU0Ab1cDeFg';
+    const report = checkEnv({ ...VALID, VITE_STRIPE_CHECKOUT_URL: url });
     expect(report.findings).toEqual([]);
     expect(report.checkout).toBe(url);
   });

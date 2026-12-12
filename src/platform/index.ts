@@ -3,7 +3,7 @@
  *
  * - `android`: die WebView-Hülle zum Direktdownload (eigenes Repository). Sie startet
  *   mit `/?src=android` und stellt `window.TidyPeppleAndroid` bereit (siehe ./android.ts).
- *   Gekauft wird wie im Browser über LemonSqueezy.
+ *   Gekauft wird wie im Browser über Stripe.
  * - `twa`: reserviert für eine spätere Version aus Google Play (Trusted Web Activity mit
  *   `/?src=twa`). Dort gilt nur Google Play Billing.
  *

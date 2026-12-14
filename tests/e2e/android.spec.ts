@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 /**
  * Android-App zum Direktdownload (Phase 6): dieselbe PWA, gestartet mit `/?src=android`.
@@ -262,4 +263,57 @@ test('hängt in der App geteilte Fotos und PDFs an die neue Inbox-Aufgabe (Bridg
   await page.getByRole('link', { name: 'Rechnung.pdf' }).click();
   await expect(page.getByRole('button', { name: 'Anhang entfernen: Rechnung.pdf' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Anhang entfernen: Riesig.jpg' })).toHaveCount(0);
+});
+
+test.describe('mit der CSP aus der nginx-Konfiguration', () => {
+  // Ohne Service Worker gehen alle Seitenaufrufe über page.route und bekommen den Header.
+  test.use({ serviceWorkers: 'block' });
+
+  test('öffnet einen Anhang über die Bridge (file.open)', async ({ page }) => {
+    const conf = readFileSync(new URL('../../deploy/nginx/tidypepple.conf', import.meta.url), 'utf8');
+    const csp = /add_header Content-Security-Policy "([^"]+)"/.exec(conf)![1]!;
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': csp } });
+    });
+
+    // Hülle wie Bridge.kt: liefert eine geteilte PDF und nimmt file.open an.
+    await page.addInitScript(() => {
+      const sent: { type: string }[] = [];
+      let listener: ((event: { data: string }) => void) | null = null;
+      Object.assign(window, {
+        __bridgeSent: sent,
+        TidyPeppleAndroid: {
+          postMessage: (data: string) => {
+            const request = JSON.parse(data) as { id: number; type: string };
+            sent.push(request);
+            const done = sent.some((m) => m.type === 'share.done');
+            let response: Record<string, unknown> = { ok: true, result: {} };
+            if (request.type === 'share.list') {
+              response = done
+                ? { ok: false, error: 'not-found' }
+                : { ok: true, result: { files: [{ name: 'Rechnung.pdf', mimeType: 'application/pdf', size: 13, tooLarge: false }] } };
+            } else if (request.type === 'share.file') {
+              response = { ok: true, result: { content: btoa('%PDF-1.4 test') } };
+            }
+            setTimeout(() => listener?.({ data: JSON.stringify({ id: request.id, ...response }) }));
+          },
+          addEventListener: (_type: string, next: (event: { data: string }) => void) => {
+            listener = next;
+          },
+        },
+      });
+    });
+    await resetAndOpen(page, '/');
+    await page.goto('/share?files=0f8e&src=android');
+    await expect(page).toHaveURL(/\/inbox$/);
+    await page.getByRole('link', { name: 'Rechnung.pdf' }).click();
+
+    await page.getByRole('link', { name: 'Rechnung.pdf' }).click();
+    await expect.poll(async () => (await sentOfType(page, 'file.open')).length).toBe(1);
+    const [message] = await sentOfType(page, 'file.open');
+    expect(message).toMatchObject({ name: 'Rechnung.pdf', mimeType: 'application/pdf', encoding: 'base64', content: btoa('%PDF-1.4 test') });
+    await expect(page.getByText('Keine App gefunden, die diese Datei öffnen kann.')).toHaveCount(0);
+  });
 });

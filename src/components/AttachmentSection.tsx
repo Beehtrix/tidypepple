@@ -31,10 +31,15 @@ export function AttachmentSection({ task }: { task: Task }): React.ReactNode {
     const bridge = androidBridge();
     if (bridge === null) return;
     event.preventDefault();
-    const { href } = event.currentTarget;
-    void fetch(href)
-      .then((response) => response.blob())
-      .then((blob) => bridge.openFile({ name: attachment.name, mimeType: attachment.type, content: blob }))
+    // Direkt aus IndexedDB, nicht per fetch() über die Object-URL: die CSP erlaubt
+    // `blob:` nicht in connect-src, der Abruf schlüge immer fehl.
+    void db.blobs
+      .get(attachment.id)
+      .then((row) => {
+        if (row === undefined) throw new Error('missing');
+        const content = new Blob([row.data], { type: attachment.type });
+        return bridge.openFile({ name: attachment.name, mimeType: attachment.type, content });
+      })
       .catch(() => toast({ message: t.attachments.openFailed }));
   };
 

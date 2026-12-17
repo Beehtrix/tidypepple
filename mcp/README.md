@@ -54,7 +54,7 @@ text.
 | `get_task` | One task with its steps |
 | `list_projects`, `list_contexts`, `list_tags` | Overviews with the number of open tasks |
 | `changes_since` | Changes since `cursor`, including those from other devices and deletions (`deleted: true`). With `reset: true`, the cursor was invalid (restart) and everything is returned. |
-| `add_task` | The app's capture syntax: `Call Bob @phone +Moving #private !tomorrow >mon !!` |
+| `add_task` | The app's capture syntax: `Call Bob @phone +Moving #private !tomorrow >mon !!`. Project names with spaces: write `_` for a space (`+Move_to_Berlin`), or write the name with spaces right after `+` when the project already exists (`+Move to Berlin`). Unknown project names are created. |
 | `update_task` | Change fields; `null` clears. `tags`/`contexts` replace, `addTags`/`removeTags` modify, `project` by name. |
 | `complete_task`, `reopen_task`, `delete_task` | |
 

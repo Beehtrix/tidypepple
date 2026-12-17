@@ -48,7 +48,9 @@ a rotation of the vault key, which doesn't exist yet.
 
 Read: `list_tasks` (filter by view, status, tag, context, project, full text), `get_task`,
 `list_projects`, `list_contexts`, `list_tags`, `changes_since` (for sync scripts).
-Write: `add_task` (capture syntax), `update_task`, `complete_task`, `reopen_task`,
+Write: `add_task` (capture syntax; in project names, `_` stands for a space, e.g.
+`+Move_to_Berlin`; an existing project whose full name follows `+` with spaces is reused),
+`update_task`, `complete_task`, `reopen_task`,
 `delete_task`. Every tool has a fixed `outputSchema` and returns `structuredContent` – so
 names and fields only change additively.
 

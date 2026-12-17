@@ -1,4 +1,5 @@
 import { captureTask } from '@/data/capture';
+import { resolveProjectInText } from './captureProject';
 import { db } from '@/data/db';
 import { deleteTask, ensureContexts, ensureProject, setParent, setStatus, updateTask, type ProjectScope } from '@/data/repo';
 import { engageableTasks } from '@/domain/listQuery';
@@ -307,7 +308,10 @@ export class TaskApi {
   async addTask(text: string, notes?: string): Promise<{ task: PublicTask }> {
     // Mit Tag-Grenze: `+Projekt` findet nur sichtbare Projekte, und Aufgabe wie neues Projekt
     // bekommen den Tag – sonst verschwänden sie sofort aus der eigenen Sicht.
-    const result = await captureTask(text, this.scope);
+    const titles = (await db.tasks.toArray())
+      .filter((task) => isLive(task) && task.status !== 'done' && this.visible(task))
+      .map((task) => task.title);
+    const result = await captureTask(resolveProjectInText(text, titles), this.scope);
     if (result === null) throw new Error('Kein Titel erkannt.');
     if (notes !== undefined && notes !== '') await updateTask(result.task.id, { notes });
     return this.getTask(result.task.id).then(({ task }) => ({ task }));

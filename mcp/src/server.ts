@@ -68,7 +68,9 @@ export function createServer(api: TaskApi, options: { writable: boolean; version
         'TidyPepple ist eine GTD-Aufgabenliste. Status: inbox (ungeklärt), next (handlungsbereit), ' +
         'waiting, scheduled, someday, done. Eine Aufgabe mit Schritten ist ein Projekt. ' +
         'add_task versteht die Erfassungs-Syntax: "Titel @kontext +projekt #tag !morgen >mo !!" ' +
-        '(! fällig, > zurückgestellt bis, !! wichtig).',
+        '(! fällig, > zurückgestellt bis, !! wichtig). Leerzeichen im Projektnamen als _ schreiben ' +
+        '(+Move_to_Berlin); unbekannte Projektnamen werden angelegt, vorhandene mit gleichem Namen ' +
+        'übernommen – auch wenn der Name im Text mit Leerzeichen nach dem + steht.',
     },
   );
 
@@ -181,7 +183,9 @@ export function createServer(api: TaskApi, options: { writable: boolean; version
       title: 'Aufgabe erfassen',
       description:
         'Erfasst eine Aufgabe in der Erfassungs-Syntax der App: "Bob anrufen @telefon +Umzug #privat !morgen >mo !!". ' +
-        '@ Kontext, + Projekt (wird bei Bedarf angelegt), # Tag, ! fällig, > zurückgestellt bis, !! wichtig. ' +
+        '@ Kontext, + Projekt (wird bei Bedarf angelegt; Leerzeichen im Namen als _, z. B. +Projekt_mit_Leerzeichen), ' +
+        '# Tag, ! fällig, > zurückgestellt bis, !! wichtig. Steht hinter +Wort der Rest eines vorhandenen ' +
+        'Projektnamens mit Leerzeichen, wird dieses Projekt übernommen („+Move to Berlin“ → „Move to Berlin“). ' +
         'Daten: heute, morgen, mo…so, +3, 2026-10-01, 1.10. Ohne Kontext und Datum landet sie in der Inbox.',
       inputSchema: {
         text: z.string().min(1).max(1000),

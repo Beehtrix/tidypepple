@@ -153,6 +153,33 @@ describe('MCP-Server', () => {
     expect(raw).not.toContain('Bob anrufen');
   });
 
+  it('löst ein +Projekt mit Leerzeichen gegen ein vorhandenes Projekt mit Leerzeichen auf', async () => {
+    const { client } = await connect();
+    await call(client, 'add_task', { text: 'Kartons besorgen +Move_to_Berlin' });
+
+    const { task } = await call<{ task: PublicTask }>(client, 'add_task', {
+      text: 'Kisten packen +Move to Berlin !morgen',
+    });
+
+    expect(task.title).toBe('Kisten packen');
+    expect(task.parent?.title).toBe('Move to Berlin');
+    expect(task.dueDate).not.toBeNull();
+    const { projects } = await call<{ projects: PublicTask[] }>(client, 'list_projects');
+    expect(projects.map((p) => p.title)).toEqual(['Move to Berlin']);
+  });
+
+  it('verwendet ein vorhandenes Projekt, wenn +Wort nur dessen erstes Wort ist', async () => {
+    const { client } = await connect();
+    await call(client, 'add_task', { text: 'Kartons besorgen +Move_to_Berlin' });
+
+    const { task } = await call<{ task: PublicTask }>(client, 'add_task', { text: 'Kisten packen +Move' });
+
+    expect(task.title).toBe('Kisten packen');
+    expect(task.parent?.title).toBe('Move to Berlin');
+    const { projects } = await call<{ projects: PublicTask[] }>(client, 'list_projects');
+    expect(projects.map((p) => p.title)).toEqual(['Move to Berlin']);
+  });
+
   it('filtert nach Tag, Kontext, Projekt und Handlungsbereitschaft', async () => {
     const { client } = await connect();
     await call(client, 'add_task', { text: 'Steuer machen #steuer @büro' });
